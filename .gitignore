@@ -1,0 +1,32 @@
+# Virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Model weights
+*.pth
+*.pt
+
+# Datasets
+dataset/
+dataset_processed/
+dataset_balanced/
+dataset_final/
+
+# Backend runtime data
+backend/uploads/
+backend/ecovision.db
+
+# Environment variables
+.env
+
+# Package build artifacts
+*.egg-info/
+
+# Downloaded files / YOLO weight cache
+downloads/
+
+# macOS metadata
+.DS_Store

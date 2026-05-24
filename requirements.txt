@@ -1,0 +1,21 @@
+# Core ML / inference
+torch>=2.0
+torchvision>=0.15
+transformers>=4.35
+ultralytics>=8.0
+
+# Image processing
+Pillow>=10.0
+numpy>=1.24
+
+# Backend
+flask>=3.0
+flask-cors>=4.0
+
+# Frontend
+streamlit>=1.32
+plotly>=5.18
+pandas>=2.0
+
+# HTTP client (used by Streamlit frontend to call Flask API)
+requests>=2.28

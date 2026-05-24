@@ -1,0 +1,20 @@
+EcoVision ViT — Test Evaluation
+==================================================
+Overall accuracy : 0.9567  (95.67%)
+Weighted precision: 0.9560
+Weighted recall  : 0.9567
+Weighted F1      : 0.9562
+
+              precision    recall  f1-score   support
+
+     organic       0.98      1.00      0.99      3005
+     plastic       0.98      0.99      0.99      3005
+       paper       0.95      0.98      0.97      3005
+   cardboard       0.98      0.97      0.97      3897
+       glass       0.97      0.99      0.98      3005
+       metal       0.94      0.94      0.94      3005
+       trash       0.90      0.84      0.86      3005
+
+    accuracy                           0.96     21927
+   macro avg       0.96      0.96      0.96     21927
+weighted avg       0.96      0.96      0.96     21927
