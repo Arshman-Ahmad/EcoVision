@@ -56,13 +56,13 @@ def render():
 
     # ── Fetch data ────────────────────────────────────────────────────────────
     stats, stats_err = get_stats()
-    history, hist_err = get_history()
+    hist_data, hist_err = get_history()
 
     if stats_err or hist_err:
         st.error(stats_err or hist_err)
         return
 
-    history = history or []
+    history = hist_data.get("scans", []) if isinstance(hist_data, dict) else (hist_data or [])
 
     # ── Date range selector ───────────────────────────────────────────────────
     col_filter, _ = st.columns([1, 3])
