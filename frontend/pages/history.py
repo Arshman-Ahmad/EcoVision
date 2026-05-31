@@ -1,14 +1,17 @@
+import json
 import streamlit as st
 from datetime import datetime, timezone
-from utils.api import get_history
+from utils.api import get_history, get_ewaste_history
 
-PRIMARY_GREEN = "#2E7D32"
-LIGHT_GREEN   = "#4CAF50"
-BLUE          = "#2196F3"
-RED           = "#f44336"
+PRIMARY  = "#00c853"
+BLUE     = "#00b0ff"
+RED      = "#ff5252"
+AMBER    = "#ffab00"
+GREEN2   = "#4caf50"
 
-_MODE_COLOR = {"single": LIGHT_GREEN, "dustbin": BLUE}
-_MODE_ICON  = {"single": "🔍", "dustbin": "🗑️"}
+_MODE_COLOR = {"single": PRIMARY, "dustbin": BLUE}
+_MODE_ICON  = {"single": "🔍",    "dustbin": "🗑️"}
+_PER_PAGE   = 20
 
 
 def _fmt_ts(ts_str: str) -> str:
@@ -19,73 +22,144 @@ def _fmt_ts(ts_str: str) -> str:
         return ts_str
 
 
-def _accuracy_color(conf: float) -> str:
-    if conf >= 0.90:
-        return LIGHT_GREEN
-    if conf >= 0.75:
-        return "#FF9800"
+def _acc_color(conf: float) -> str:
+    if conf >= 0.90: return PRIMARY
+    if conf >= 0.75: return AMBER
     return RED
 
 
-_PER_PAGE = 20
-
-
 def _scan_card(row: dict) -> None:
-    mode      = row["mode"]
-    color     = _MODE_COLOR.get(mode, "#555")
-    icon      = _MODE_ICON.get(mode, "📷")
-    ts        = _fmt_ts(row["timestamp"])
-    items     = row["total_items"]
-    conf      = row["overall_confidence"]
-    acc_color = _accuracy_color(conf)
-    organic   = row["organic_count"]
-    recyclable= row["recyclable_count"]
-    trash     = row["trash_count"]
+    mode       = row["mode"]
+    color      = _MODE_COLOR.get(mode, "#81c784")
+    icon       = _MODE_ICON.get(mode, "📷")
+    ts         = _fmt_ts(row["timestamp"])
+    items      = row["total_items"]
+    conf       = row["overall_confidence"]
+    acc_color  = _acc_color(conf)
+    organic    = row["organic_count"]
+    recyclable = row["recyclable_count"]
+    trash      = row["trash_count"]
+    conf_pct   = int(conf * 100)
+    scan_id    = row["id"]
 
-    results = row.get("results", {})
+    results = row.get("results") or row.get("results_json", "{}")
+    if isinstance(results, str):
+        try:    results = json.loads(results)
+        except Exception: results = {}
+    if not isinstance(results, dict):
+        results = {}
+
     if mode == "single":
-        label_display = results.get("label", "—").title()
+        label_display = str(results.get("label", "—")).title()
     else:
         item_list = results.get("items", [])
         if item_list:
-            labels = [it["label"].title() for it in item_list[:3]]
-            label_display = ", ".join(labels)
+            labels = [it["label"].title() for it in item_list[:3] if isinstance(it, dict)]
+            label_display = ", ".join(labels) if labels else "—"
             if len(item_list) > 3:
                 label_display += f" +{len(item_list)-3} more"
         else:
             label_display = "—"
 
+    badges = ""
+    if organic:    badges += f"<span>🌱 <b>{organic}</b> organic</span>"
+    if recyclable: badges += f"<span>♻️ <b>{recyclable}</b> recyclable</span>"
+    if trash:      badges += f"<span>🗑️ <b>{trash}</b> trash</span>"
+
     st.markdown(
         f"""
-        <div style="border:1px solid #e0e0e0; border-left:5px solid {color};
-                    border-radius:8px; padding:14px 18px; margin-bottom:10px;
-                    background:white;">
-            <div style="display:flex; justify-content:space-between;
-                        align-items:flex-start; flex-wrap:wrap; gap:6px;">
+        <div style="background:#111811; border:1px solid rgba(0,200,83,0.15);
+                    border-left:4px solid {color}; border-radius:10px;
+                    padding:14px 18px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;
+                        flex-wrap:wrap; gap:8px;">
                 <div>
-                    <span style="background:{color}; color:white; font-size:0.75rem;
-                                 font-weight:700; border-radius:12px;
-                                 padding:3px 10px; margin-right:8px;">
-                        {icon} {mode.title()}
-                    </span>
-                    <span style="color:#888; font-size:0.82rem;">{ts}</span>
+                    <span style="background:{color}; color:#0a0f0a; font-size:0.72rem;
+                                 font-weight:700; border-radius:12px; padding:3px 10px;
+                                 margin-right:8px;">{icon} {mode.title()}</span>
+                    <span style="color:#4caf50; font-size:0.82rem;">{ts}</span>
                     <div style="margin-top:6px; font-size:1rem; font-weight:600;
-                                color:#333;">{label_display}</div>
+                                color:#e8f5e9;">{label_display}</div>
                 </div>
                 <div style="text-align:right;">
                     <div style="font-size:1.4rem; font-weight:800; color:{acc_color};">
-                        {int(conf*100)}%
+                        {conf_pct}%
                     </div>
-                    <div style="font-size:0.72rem; color:#888;">accuracy</div>
+                    <div style="font-size:0.72rem; color:#4caf50;">accuracy</div>
                 </div>
             </div>
-            <div style="margin-top:10px; display:flex; gap:18px;
-                        flex-wrap:wrap; font-size:0.82rem; color:#555;">
-                <span>📦 <b>{items}</b> item{'s' if items != 1 else ''}</span>
-                {"<span>🌱 <b>" + str(organic) + "</b> organic</span>" if organic else ""}
-                {"<span>♻️ <b>" + str(recyclable) + "</b> recyclable</span>" if recyclable else ""}
-                {"<span>🗑️ <b>" + str(trash) + "</b> trash</span>" if trash else ""}
-                <span style="margin-left:auto; color:#bbb;">scan #{row['id']}</span>
+            <div style="margin-top:10px; display:flex; gap:18px; flex-wrap:wrap;
+                        font-size:0.82rem; color:#81c784;">
+                <span>📦 <b>{items}</b> item{'s' if items!=1 else ''}</span>
+                {badges}
+                <span style="margin-left:auto; color:#1a2a1a; background:#1a2a1a;
+                             color:#4caf50; font-size:0.72rem; padding:1px 6px;
+                             border-radius:6px; border:1px solid rgba(0,200,83,0.15);">
+                    #{scan_id}
+                </span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _ewaste_card(row: dict) -> None:
+    ts          = _fmt_ts(row.get("timestamp", ""))
+    device_type = row.get("device_type", "—")
+    city        = row.get("city", "—")
+    label       = row.get("disposal_label", "—")
+    confidence  = row.get("confidence", 0)
+    toxicity    = row.get("toxicity_score", 0)
+    resale      = row.get("estimated_resale_pkr", 0)
+    row_id      = row.get("id", "")
+
+    label_colors = {
+        "Recycle":      PRIMARY,
+        "Refurbish":    BLUE,
+        "Resell":       AMBER,
+        "Safe Dispose": RED,
+    }
+    label_icons = {
+        "Recycle":      "♻️",
+        "Refurbish":    "🔧",
+        "Resell":       "💰",
+        "Safe Dispose": "⚠️",
+    }
+    color = label_colors.get(label, "#81c784")
+    icon  = label_icons.get(label, "⚡")
+
+    st.markdown(
+        f"""
+        <div style="background:#111811; border:1px solid rgba(255,171,0,0.15);
+                    border-left:4px solid {AMBER}; border-radius:10px;
+                    padding:14px 18px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;
+                        flex-wrap:wrap; gap:8px;">
+                <div>
+                    <span style="background:{AMBER}; color:#0a0f0a; font-size:0.72rem;
+                                 font-weight:700; border-radius:12px; padding:3px 10px;
+                                 margin-right:8px;">⚡ E-Waste</span>
+                    <span style="color:#4caf50; font-size:0.82rem;">{ts}</span>
+                    <div style="margin-top:6px; font-size:1rem; font-weight:600;
+                                color:#e8f5e9;">{device_type} · {city}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:1.1rem; font-weight:800; color:{color};">
+                        {icon} {label}
+                    </div>
+                    <div style="font-size:0.72rem; color:#4caf50;">
+                        {int(confidence*100)}% confidence
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:8px; display:flex; gap:16px; flex-wrap:wrap;
+                        font-size:0.82rem; color:#81c784;">
+                <span>☣️ Toxicity: <b>{toxicity}/10</b></span>
+                <span>💵 Resale: <b>PKR {resale:,}</b></span>
+                <span style="margin-left:auto; color:#4caf50; font-size:0.72rem;
+                             padding:1px 6px; border-radius:6px;
+                             border:1px solid rgba(255,171,0,0.2);">#{row_id}</span>
             </div>
         </div>
         """,
@@ -94,111 +168,127 @@ def _scan_card(row: dict) -> None:
 
 
 def render():
-    # ── Header ────────────────────────────────────────────────────────────────
     st.markdown(
-        "<h1 style='color:#2E7D32; margin-bottom:2px;'>📋 Scan History</h1>",
+        """
+        <div style="margin-bottom:4px;">
+            <h1 style="color:#00c853; margin-bottom:4px; font-size:2rem;">📋 History</h1>
+            <p style="color:#81c784; margin:0; font-size:0.95rem;">
+                Browse all scans and e-waste analyses
+            </p>
+        </div>
+        <hr style="border:none; border-top:1px solid rgba(0,200,83,0.2); margin:12px 0 20px 0;">
+        """,
         unsafe_allow_html=True,
     )
-    st.markdown(
-        "<p style='color:#555; margin-top:0;'>"
-        "Browse all scans — filter by mode and navigate pages."
-        "</p>",
-        unsafe_allow_html=True,
-    )
-    st.markdown("---")
 
-    # ── Filter controls ───────────────────────────────────────────────────────
-    ctrl1, ctrl2, _ = st.columns([1, 1, 2])
-    with ctrl1:
-        mode_filter = st.selectbox(
-            "Filter by mode",
-            ["All", "Single", "Dustbin"],
-            index=0,
-            key="hist_mode_sel",
-        )
-    with ctrl2:
-        sort_order = st.selectbox(
-            "Sort by",
-            ["Newest first", "Oldest first"],
-            index=0,
-            key="hist_sort_sel",
-        )
+    tab_all, tab_waste, tab_ewaste = st.tabs(["All", "Waste Scans", "E-Waste"])
 
-    # Reset to page 1 whenever the mode filter changes
-    if st.session_state.get("_hist_last_mode") != mode_filter:
-        st.session_state["hist_page"]       = 1
-        st.session_state["_hist_last_mode"] = mode_filter
+    # ── ALL / WASTE SCANS tabs ────────────────────────────────────────────────
+    for tab, mode_label, mode_api in [
+        (tab_all,   "all",    "all"),
+        (tab_waste, "waste",  ""),
+    ]:
+        with tab:
+            page_key = f"hist_page_{mode_label}"
+            page     = st.session_state.get(page_key, 1)
 
-    page     = st.session_state.get("hist_page", 1)
-    mode_api = mode_filter.lower()   # "all" | "single" | "dustbin"
+            mode_for_api = None if mode_api == "" else (mode_api if mode_api != "all" else None)
+            data, err = get_history(page=page, per_page=_PER_PAGE,
+                                    mode=mode_api if mode_api != "" else "all")
+            if err:
+                st.error(err)
+                continue
 
-    # ── Fetch ─────────────────────────────────────────────────────────────────
-    data, err = get_history(page=page, per_page=_PER_PAGE, mode=mode_api)
-    if err:
-        st.error(err)
-        return
+            pagination  = data["pagination"]
+            scans       = data["scans"]
+            total_scans = pagination["total_scans"]
+            total_pages = pagination["total_pages"]
 
-    pagination  = data["pagination"]
-    scans       = data["scans"]
-    total_scans = pagination["total_scans"]
-    total_pages = pagination["total_pages"]
+            if total_scans == 0:
+                st.markdown(
+                    "<div style='color:#81c784; text-align:center; padding:40px;'>"
+                    "No scans recorded yet.</div>",
+                    unsafe_allow_html=True,
+                )
+                continue
 
-    if total_scans == 0:
-        if mode_filter == "All":
-            st.info("No scans recorded yet. Go to Scan Waste or Scan Dustbin to get started.")
+            start = (page - 1) * _PER_PAGE + 1
+            end   = min(page * _PER_PAGE, total_scans)
+            st.markdown(
+                f"<div style='color:#4caf50; font-size:0.82rem; margin-bottom:12px;'>"
+                f"Showing <b style='color:#e8f5e9;'>{start}–{end}</b> of "
+                f"<b style='color:#e8f5e9;'>{total_scans}</b> scans</div>",
+                unsafe_allow_html=True,
+            )
+
+            for row in scans:
+                _scan_card(row)
+
+            _render_pagination(pagination, page_key, page)
+
+    # ── E-WASTE tab ───────────────────────────────────────────────────────────
+    with tab_ewaste:
+        ew_page_key = "hist_page_ewaste"
+        ew_page     = st.session_state.get(ew_page_key, 1)
+
+        ew_data, ew_err = get_ewaste_history(page=ew_page, per_page=_PER_PAGE)
+        if ew_err:
+            st.error(ew_err)
         else:
-            st.info(f"No '{mode_filter}' scans found.")
-        return
+            ew_pagination = ew_data["pagination"]
+            ew_analyses   = ew_data["analyses"]
+            ew_total      = ew_pagination["total"]
 
-    # Client-side sort within the fetched page
-    if sort_order == "Oldest first":
-        scans = list(reversed(scans))
+            if ew_total == 0:
+                st.markdown(
+                    "<div style='color:#81c784; text-align:center; padding:40px;'>"
+                    "No e-waste analyses yet. Use the ⚡ E-Waste Analyzer to get started.</div>",
+                    unsafe_allow_html=True,
+                )
+            else:
+                ew_start = (ew_page - 1) * _PER_PAGE + 1
+                ew_end   = min(ew_page * _PER_PAGE, ew_total)
+                st.markdown(
+                    f"<div style='color:#4caf50; font-size:0.82rem; margin-bottom:12px;'>"
+                    f"Showing <b style='color:#e8f5e9;'>{ew_start}–{ew_end}</b> of "
+                    f"<b style='color:#e8f5e9;'>{ew_total}</b> analyses</div>",
+                    unsafe_allow_html=True,
+                )
+                for row in ew_analyses:
+                    _ewaste_card(row)
 
-    # ── "Showing X–Y of Z" ────────────────────────────────────────────────────
-    start = (page - 1) * _PER_PAGE + 1
-    end   = min(page * _PER_PAGE, total_scans)
+                _render_pagination(ew_pagination, ew_page_key, ew_page,
+                                   total_key="total")
+
+
+def _render_pagination(pagination: dict, page_key: str, page: int,
+                        total_key: str = "total_pages") -> None:
+    total_pages = pagination.get("total_pages", 1)
+    has_prev    = pagination.get("has_prev", False)
+    has_next    = pagination.get("has_next", False)
+
     st.markdown(
-        f"<div style='color:#666; font-size:0.85rem; margin-bottom:10px;'>"
-        f"Showing <b>{start}–{end}</b> of <b>{total_scans}</b> scans</div>",
+        "<hr style='border:none; border-top:1px solid rgba(0,200,83,0.15); margin:16px 0;'>",
         unsafe_allow_html=True,
     )
-
-    if not scans:
-        st.info(f"No scans on page {page}.")
-        return
-
-    # ── Scan cards ────────────────────────────────────────────────────────────
-    for row in scans:
-        _scan_card(row)
-
-    # ── Pagination controls ───────────────────────────────────────────────────
-    st.markdown("---")
     col_prev, col_mid, col_next = st.columns([1, 2, 1])
 
     with col_prev:
-        if st.button(
-            "← Previous",
-            disabled=not pagination["has_prev"],
-            use_container_width=True,
-            key="hist_prev",
-        ):
-            st.session_state["hist_page"] = page - 1
+        if st.button("← Previous", disabled=not has_prev,
+                     use_container_width=True, key=f"prev_{page_key}"):
+            st.session_state[page_key] = page - 1
             st.rerun()
 
     with col_mid:
         st.markdown(
-            f"<div style='text-align:center; padding:8px 0; "
-            f"color:#555; font-size:0.9rem;'>"
-            f"Page <b>{page}</b> of <b>{total_pages}</b></div>",
+            f"<div style='text-align:center; padding:8px 0; color:#81c784; font-size:0.9rem;'>"
+            f"Page <b style='color:#e8f5e9;'>{page}</b> of "
+            f"<b style='color:#e8f5e9;'>{total_pages}</b></div>",
             unsafe_allow_html=True,
         )
 
     with col_next:
-        if st.button(
-            "Next →",
-            disabled=not pagination["has_next"],
-            use_container_width=True,
-            key="hist_next",
-        ):
-            st.session_state["hist_page"] = page + 1
+        if st.button("Next →", disabled=not has_next,
+                     use_container_width=True, key=f"next_{page_key}"):
+            st.session_state[page_key] = page + 1
             st.rerun()

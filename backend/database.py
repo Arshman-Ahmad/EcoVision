@@ -44,6 +44,21 @@ def init_db() -> None:
 
     # Ensure exactly one stats row always exists
     c.execute("INSERT OR IGNORE INTO stats (id) VALUES (1)")
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS ewaste_analyses (
+            id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp            TEXT    NOT NULL,
+            device_type          TEXT,
+            city                 TEXT,
+            disposal_label       TEXT,
+            confidence           REAL    DEFAULT 0.0,
+            toxicity_score       REAL    DEFAULT 0.0,
+            estimated_resale_pkr INTEGER DEFAULT 0,
+            carbon_saved_kg      INTEGER DEFAULT 0
+        )
+    """)
+
     conn.commit()
     conn.close()
 
@@ -136,3 +151,54 @@ def get_stats() -> dict:
     row = dict(c.fetchone())
     conn.close()
     return row
+
+
+def save_ewaste_analysis(
+    device_type: str,
+    city: str,
+    disposal_label: str,
+    confidence: float,
+    toxicity_score: float,
+    estimated_resale_pkr: int,
+    carbon_saved_kg: int,
+) -> int:
+    conn = get_conn()
+    c = conn.cursor()
+    c.execute("""
+        INSERT INTO ewaste_analyses
+            (timestamp, device_type, city, disposal_label,
+             confidence, toxicity_score, estimated_resale_pkr, carbon_saved_kg)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        datetime.utcnow().isoformat(),
+        device_type, city, disposal_label,
+        confidence, toxicity_score, estimated_resale_pkr, carbon_saved_kg,
+    ))
+    row_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return row_id
+
+
+def get_ewaste_history(page: int = 1, per_page: int = 20) -> tuple[list[dict], int]:
+    conn   = get_conn()
+    c      = conn.cursor()
+    offset = (page - 1) * per_page
+    c.execute("SELECT COUNT(*) FROM ewaste_analyses")
+    total = c.fetchone()[0]
+    c.execute(
+        "SELECT * FROM ewaste_analyses ORDER BY id DESC LIMIT ? OFFSET ?",
+        (per_page, offset),
+    )
+    rows = [dict(r) for r in c.fetchall()]
+    conn.close()
+    return rows, total
+
+
+def get_ewaste_count() -> int:
+    conn = get_conn()
+    c = conn.cursor()
+    c.execute("SELECT COUNT(*) FROM ewaste_analyses")
+    count = c.fetchone()[0]
+    conn.close()
+    return count

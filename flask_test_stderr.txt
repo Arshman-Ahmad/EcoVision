@@ -1,0 +1,12 @@
+2026-05-26 05:23:48,485 INFO EcoVision backend ready — DB initialised, uploads dir: d:\EcoVision\backend\uploads
+2026-05-26 05:23:48,487 INFO E-waste pipeline loaded OK
+2026-05-26 05:23:48,491 INFO Starting EcoVision Flask backend on http://localhost:5000
+2026-05-26 05:23:48,518 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.20.43.34:5000
+2026-05-26 05:23:48,521 INFO [33mPress CTRL+C to quit[0m
+2026-05-26 05:23:53,579 INFO 127.0.0.1 - - [26/May/2026 05:23:53] "GET /api/health HTTP/1.1" 200 -
+2026-05-26 05:24:02,543 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Karachi -> Refurbish
+2026-05-26 05:24:02,543 INFO 127.0.0.1 - - [26/May/2026 05:24:02] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 05:24:09,159 INFO 127.0.0.1 - - [26/May/2026 05:24:09] "GET /api/stats HTTP/1.1" 200 -

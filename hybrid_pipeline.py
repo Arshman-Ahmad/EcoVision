@@ -42,6 +42,11 @@ _vit_model  = None
 _yolo_model = None
 
 
+def _remap_vit_keys(state_dict: dict) -> dict:
+    """Checkpoint is already saved in transformers ViT key format — no remapping needed."""
+    return state_dict
+
+
 def _load_vit():
     global _vit_model
     if _vit_model is None:
@@ -53,7 +58,9 @@ def _load_vit():
             id2label={i: c for i, c in enumerate(CLASSES)},
             label2id={c: i for i, c in enumerate(CLASSES)},
         )
-        model.load_state_dict(torch.load(VIT_CKPT, map_location=device))
+        raw_sd = torch.load(VIT_CKPT, map_location=device, weights_only=True)
+        sd = _remap_vit_keys(raw_sd)
+        model.load_state_dict(sd)
         model.eval().to(device)
         _vit_model = model
     return _vit_model

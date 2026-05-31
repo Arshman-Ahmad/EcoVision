@@ -1,0 +1,22 @@
+Starting Flask backend...
+Waiting for Flask (up to 30s). * Serving Flask app 'app'
+ * Debug mode: off
+  ready in 2s!
+Starting Streamlit frontend...
+
+======================================================
+  EcoVision is running!
+  Flask     ->  http://localhost:5000
+  Streamlit ->  http://localhost:8501
+======================================================
+  Open http://localhost:8501 in your browser.
+  Press Ctrl+C to stop both servers.
+======================================================
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8501
+  Network URL: http://172.20.43.34:8501
+
+Loading ViT model...
+Loading YOLO model...

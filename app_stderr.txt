@@ -1,0 +1,243 @@
+2026-05-26 05:40:56,094 INFO EcoVision backend ready — DB initialised, uploads dir: d:\EcoVision\backend\uploads
+2026-05-26 05:40:56,095 INFO E-waste pipeline loaded OK
+2026-05-26 05:40:56,096 INFO Starting EcoVision Flask backend on http://localhost:5000
+2026-05-26 05:40:56,102 INFO [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.20.43.34:5000
+2026-05-26 05:40:56,102 INFO [33mPress CTRL+C to quit[0m
+2026-05-26 05:40:57,293 INFO 127.0.0.1 - - [26/May/2026 05:40:57] "GET /api/health HTTP/1.1" 200 -
+2026-05-26 05:41:01.033 Uvicorn server started on 0.0.0.0:8501
+2026-05-26 05:41:04,743 INFO 127.0.0.1 - - [26/May/2026 05:41:04] "GET /api/health HTTP/1.1" 200 -
+2026-05-26 05:42:44,863 INFO 127.0.0.1 - - [26/May/2026 05:42:44] "GET /api/health HTTP/1.1" 200 -
+2026-05-26 05:43:03,916 INFO 127.0.0.1 - - [26/May/2026 05:43:03] "GET /api/health HTTP/1.1" 200 -
+2026-05-26 05:43:03,959 INFO 127.0.0.1 - - [26/May/2026 05:43:03] "GET /api/stats HTTP/1.1" 200 -
+2026-05-26 05:43:04,343 INFO POST /api/ewaste/analyze  device=Laptop city=Lahore -> Refurbish
+2026-05-26 05:43:04,343 INFO 127.0.0.1 - - [26/May/2026 05:43:04] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 05:43:04,348 INFO 127.0.0.1 - - [26/May/2026 05:43:04] "GET /api/ewaste/history HTTP/1.1" 200 -
+2026-05-26 05:46:27,608 INFO POST /api/scan/single  image=dcc4b5651faf45f6846aab5c6d0f9946.jpeg
+2026-05-26 05:46:27,608 INFO classify_single <- d:\EcoVision\backend\uploads\dcc4b5651faf45f6846aab5c6d0f9946.jpeg
+Some weights of ViTForImageClassification were not initialized from the model checkpoint at google/vit-base-patch16-224 and are newly initialized because the shapes did not match:
+- classifier.bias: found shape torch.Size([1000]) in the checkpoint and torch.Size([7]) in the model instantiated
+- classifier.weight: found shape torch.Size([1000, 768]) in the checkpoint and torch.Size([7, 768]) in the model instantiated
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+2026-05-26 05:46:30,570 INFO classify_single -> plastic (79.00%)
+2026-05-26 05:46:30,583 INFO 127.0.0.1 - - [26/May/2026 05:46:30] "POST /api/scan/single HTTP/1.1" 200 -
+2026-05-26 05:46:30.585 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:46:49,317 INFO POST /api/scan/dustbin  image=d34151f3d711417f92689bf872d5b314.jpg
+2026-05-26 05:46:49,319 INFO classify_dustbin <- d:\EcoVision\backend\uploads\d34151f3d711417f92689bf872d5b314.jpg
+2026-05-26 05:46:50,233 INFO classify_dustbin -> 5 items | organic=3 recyclable=0 trash=2 acc=95.62%
+2026-05-26 05:46:50,246 INFO 127.0.0.1 - - [26/May/2026 05:46:50] "POST /api/scan/dustbin HTTP/1.1" 200 -
+2026-05-26 05:46:50.741 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:47:55,748 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Karachi -> Refurbish
+2026-05-26 05:47:55,749 INFO 127.0.0.1 - - [26/May/2026 05:47:55] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 05:48:16,013 INFO 127.0.0.1 - - [26/May/2026 05:48:16] "GET /api/stats HTTP/1.1" 200 -
+2026-05-26 05:48:18,053 INFO 127.0.0.1 - - [26/May/2026 05:48:18] "GET /api/history?page=1&per_page=500&mode=all HTTP/1.1" 200 -
+2026-05-26 05:48:18.086 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:48:18.276 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:48:18.330 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:48:44,445 INFO 127.0.0.1 - - [26/May/2026 05:48:44] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:48:46,488 INFO 127.0.0.1 - - [26/May/2026 05:48:46] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:48:48,541 INFO 127.0.0.1 - - [26/May/2026 05:48:48] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 05:49:00,147 INFO 127.0.0.1 - - [26/May/2026 05:49:00] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:49:02,256 INFO 127.0.0.1 - - [26/May/2026 05:49:02] "GET /api/history?page=2&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:49:04,315 INFO 127.0.0.1 - - [26/May/2026 05:49:04] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:49:06,298 INFO 127.0.0.1 - - [26/May/2026 05:49:06] "GET /api/history?page=2&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:49:08,406 INFO 127.0.0.1 - - [26/May/2026 05:49:08] "GET /api/history?page=3&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:49:10,453 INFO 127.0.0.1 - - [26/May/2026 05:49:10] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:49:12,505 INFO 127.0.0.1 - - [26/May/2026 05:49:12] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 05:50:16.408 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:50:30.532 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:51:23,420 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Karachi -> Resell
+2026-05-26 05:51:23,421 INFO 127.0.0.1 - - [26/May/2026 05:51:23] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 05:51:48,554 INFO 127.0.0.1 - - [26/May/2026 05:51:48] "GET /api/stats HTTP/1.1" 200 -
+2026-05-26 05:51:50,589 INFO 127.0.0.1 - - [26/May/2026 05:51:50] "GET /api/history?page=1&per_page=500&mode=all HTTP/1.1" 200 -
+2026-05-26 05:51:50.601 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:51:50.636 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:51:50.679 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:51:58,112 INFO 127.0.0.1 - - [26/May/2026 05:51:58] "GET /api/history?page=3&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:00,143 INFO 127.0.0.1 - - [26/May/2026 05:52:00] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:02,198 INFO 127.0.0.1 - - [26/May/2026 05:52:02] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 05:52:10,727 INFO 127.0.0.1 - - [26/May/2026 05:52:10] "GET /api/history?page=3&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:12,805 INFO 127.0.0.1 - - [26/May/2026 05:52:12] "GET /api/history?page=2&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:14,836 INFO 127.0.0.1 - - [26/May/2026 05:52:14] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:16,897 INFO 127.0.0.1 - - [26/May/2026 05:52:16] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 05:52:21,220 INFO 127.0.0.1 - - [26/May/2026 05:52:21] "GET /api/history?page=2&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:23,319 INFO 127.0.0.1 - - [26/May/2026 05:52:23] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:25,371 INFO 127.0.0.1 - - [26/May/2026 05:52:25] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 05:52:27,419 INFO 127.0.0.1 - - [26/May/2026 05:52:27] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 05:58:52.381 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 05:59:12.410 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 06:00:17,995 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Lahore -> Refurbish
+2026-05-26 06:00:17,996 INFO 127.0.0.1 - - [26/May/2026 06:00:17] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 06:00:59,540 INFO 127.0.0.1 - - [26/May/2026 06:00:59] "GET /api/stats HTTP/1.1" 200 -
+2026-05-26 06:01:01,572 INFO 127.0.0.1 - - [26/May/2026 06:01:01] "GET /api/history?page=1&per_page=500&mode=all HTTP/1.1" 200 -
+2026-05-26 06:01:01.584 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 06:01:01.619 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 06:01:01.663 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 06:01:14,281 INFO 127.0.0.1 - - [26/May/2026 06:01:14] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 06:01:16,348 INFO 127.0.0.1 - - [26/May/2026 06:01:16] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 06:01:18,405 INFO 127.0.0.1 - - [26/May/2026 06:01:18] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 06:04:45,439 INFO 127.0.0.1 - - [26/May/2026 06:04:45] "GET /api/health HTTP/1.1" 200 -
+2026-05-26 07:07:54,129 INFO POST /api/scan/single  image=cf2b61d362f042bf85f02236d0188686.jpeg
+2026-05-26 07:07:54,130 INFO classify_single <- d:\EcoVision\backend\uploads\cf2b61d362f042bf85f02236d0188686.jpeg
+2026-05-26 07:07:54,183 INFO classify_single -> plastic (79.00%)
+2026-05-26 07:07:54,194 INFO 127.0.0.1 - - [26/May/2026 07:07:54] "POST /api/scan/single HTTP/1.1" 200 -
+2026-05-26 07:07:54.196 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 07:08:24,435 INFO POST /api/scan/dustbin  image=ca8b5c8b4fce4c419a7bcbd2cfba655d.jpg
+2026-05-26 07:08:24,437 INFO classify_dustbin <- d:\EcoVision\backend\uploads\ca8b5c8b4fce4c419a7bcbd2cfba655d.jpg
+2026-05-26 07:08:24,858 INFO classify_dustbin -> 5 items | organic=3 recyclable=0 trash=2 acc=95.62%
+2026-05-26 07:08:24,869 INFO 127.0.0.1 - - [26/May/2026 07:08:24] "POST /api/scan/dustbin HTTP/1.1" 200 -
+2026-05-26 07:08:25.338 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 07:09:31,543 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Lahore -> Resell
+2026-05-26 07:09:31,543 INFO 127.0.0.1 - - [26/May/2026 07:09:31] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 07:10:00,387 INFO 127.0.0.1 - - [26/May/2026 07:10:00] "GET /api/stats HTTP/1.1" 200 -
+2026-05-26 07:10:02,440 INFO 127.0.0.1 - - [26/May/2026 07:10:02] "GET /api/history?page=1&per_page=500&mode=all HTTP/1.1" 200 -
+2026-05-26 07:10:02.450 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 07:10:02.486 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 07:10:02.522 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-26 07:10:10,228 INFO 127.0.0.1 - - [26/May/2026 07:10:10] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 07:10:12,297 INFO 127.0.0.1 - - [26/May/2026 07:10:12] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-26 07:10:14,333 INFO 127.0.0.1 - - [26/May/2026 07:10:14] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-26 07:11:15,443 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Karachi -> Refurbish
+2026-05-26 07:11:15,443 INFO 127.0.0.1 - - [26/May/2026 07:11:15] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 07:11:27,389 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Karachi -> Refurbish
+2026-05-26 07:11:27,390 INFO 127.0.0.1 - - [26/May/2026 07:11:27] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 07:11:39,908 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Karachi -> Refurbish
+2026-05-26 07:11:39,909 INFO 127.0.0.1 - - [26/May/2026 07:11:39] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 07:11:57,057 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Lahore -> Refurbish
+2026-05-26 07:11:57,058 INFO 127.0.0.1 - - [26/May/2026 07:11:57] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 07:12:08,369 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Lahore -> Refurbish
+2026-05-26 07:12:08,370 INFO 127.0.0.1 - - [26/May/2026 07:12:08] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-26 07:12:46,957 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Lahore -> Resell
+2026-05-26 07:12:46,957 INFO 127.0.0.1 - - [26/May/2026 07:12:46] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-27 07:09:33,313 INFO 127.0.0.1 - - [27/May/2026 07:09:33] "GET /api/health HTTP/1.1" 200 -
+2026-05-27 07:09:50,661 INFO POST /api/scan/single  image=0b860b8610e840c2914d769f993d2ad8.jpeg
+2026-05-27 07:09:50,661 INFO classify_single <- d:\EcoVision\backend\uploads\0b860b8610e840c2914d769f993d2ad8.jpeg
+2026-05-27 07:09:50,768 INFO classify_single -> plastic (79.00%)
+2026-05-27 07:09:50,781 INFO 127.0.0.1 - - [27/May/2026 07:09:50] "POST /api/scan/single HTTP/1.1" 200 -
+2026-05-27 07:09:50.784 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-27 07:10:25,613 INFO POST /api/scan/dustbin  image=0a160c5a3eee420bb6deb7537e1cd29f.jpg
+2026-05-27 07:10:25,614 INFO classify_dustbin <- d:\EcoVision\backend\uploads\0a160c5a3eee420bb6deb7537e1cd29f.jpg
+2026-05-27 07:10:25,787 INFO classify_dustbin -> 5 items | organic=3 recyclable=0 trash=2 acc=95.62%
+2026-05-27 07:10:25,800 INFO 127.0.0.1 - - [27/May/2026 07:10:25] "POST /api/scan/dustbin HTTP/1.1" 200 -
+2026-05-27 07:10:26.289 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-27 07:11:48,476 INFO POST /api/ewaste/analyze  device=Mobile Phone city=Islamabad -> Refurbish
+2026-05-27 07:11:48,477 INFO 127.0.0.1 - - [27/May/2026 07:11:48] "POST /api/ewaste/analyze HTTP/1.1" 200 -
+2026-05-27 07:12:26,992 INFO 127.0.0.1 - - [27/May/2026 07:12:26] "GET /api/stats HTTP/1.1" 200 -
+2026-05-27 07:12:29,054 INFO 127.0.0.1 - - [27/May/2026 07:12:29] "GET /api/history?page=1&per_page=500&mode=all HTTP/1.1" 200 -
+2026-05-27 07:12:29.069 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-27 07:12:29.102 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-27 07:12:29.149 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-05-27 07:12:47,317 INFO 127.0.0.1 - - [27/May/2026 07:12:47] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-27 07:12:49,378 INFO 127.0.0.1 - - [27/May/2026 07:12:49] "GET /api/history?page=1&per_page=20&mode=all HTTP/1.1" 200 -
+2026-05-27 07:12:51,432 INFO 127.0.0.1 - - [27/May/2026 07:12:51] "GET /api/ewaste/history?page=1&per_page=20 HTTP/1.1" 200 -
+2026-05-27 07:14:49,242 INFO POST /api/scan/single  image=10c971bf0936473484584e700f7e143d.jpg
+2026-05-27 07:14:49,243 INFO classify_single <- d:\EcoVision\backend\uploads\10c971bf0936473484584e700f7e143d.jpg
+2026-05-27 07:14:49,327 INFO classify_single -> trash (99.92%)
+2026-05-27 07:14:49,337 INFO 127.0.0.1 - - [27/May/2026 07:14:49] "POST /api/scan/single HTTP/1.1" 200 -
+2026-05-27 07:14:49.340 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.

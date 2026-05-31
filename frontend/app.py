@@ -1,7 +1,7 @@
 import streamlit as st
 from utils.api import health_check
 
-# ── Page config (must be the very first Streamlit call) ───────────────────────
+# ── Page config (must be very first Streamlit call) ───────────────────────────
 st.set_page_config(
     page_title="EcoVision",
     page_icon="🌿",
@@ -9,47 +9,161 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# ── Global style overrides ────────────────────────────────────────────────────
+# ── Global CSS ────────────────────────────────────────────────────────────────
 st.markdown(
     """
     <style>
-        .stApp { background-color: #ffffff; }
-        [data-testid="stSidebar"] { background-color: #F1F8F1; }
-        .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
+    /* Base */
+    .stApp, [data-testid="stAppViewContainer"] {
+        background-color: #0a0f0a !important;
+        color: #e8f5e9 !important;
+    }
+    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; }
 
-        .stButton > button[kind="primary"] {
-            background-color: #2E7D32 !important;
-            border: none !important;
-            color: white !important;
-            font-weight: 700 !important;
-            border-radius: 8px !important;
-        }
-        .stButton > button[kind="primary"]:hover {
-            background-color: #1B5E20 !important;
-        }
-        .stButton > button { border-radius: 8px !important; }
-        [data-testid="stMetricLabel"] { font-size: 0.8rem !important; }
-        [data-testid="stFileUploader"] { padding: 4px 0; }
-        footer { visibility: hidden; }
+    /* Primary action buttons (outside sidebar) */
+    .main .stButton > button,
+    section[data-testid="stMain"] .stButton > button {
+        background: linear-gradient(135deg, #00c853, #009624) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        padding: 0.5rem 2rem !important;
+        transition: all 0.3s ease !important;
+        box-shadow: none !important;
+    }
+    .main .stButton > button:hover,
+    section[data-testid="stMain"] .stButton > button:hover {
+        background: linear-gradient(135deg, #00e676, #00c853) !important;
+        box-shadow: 0 0 20px rgba(0,200,83,0.4) !important;
+    }
+
+    /* Metric containers */
+    div[data-testid="metric-container"] {
+        background: #1a2a1a !important;
+        border: 1px solid rgba(0,200,83,0.2) !important;
+        border-radius: 12px !important;
+        padding: 1rem !important;
+    }
+
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {
+        background: #111811 !important;
+        border-radius: 8px !important;
+        gap: 4px;
+    }
+    .stTabs [data-baseweb="tab"] {
+        background: transparent !important;
+        color: #81c784 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+    .stTabs [aria-selected="true"] {
+        background: rgba(0,200,83,0.2) !important;
+        color: #00c853 !important;
+    }
+
+    /* Selectbox, inputs */
+    .stSelectbox > div > div,
+    .stTextInput > div > div,
+    .stNumberInput > div > div {
+        background-color: #1a2a1a !important;
+        border-color: rgba(0,200,83,0.3) !important;
+        color: #e8f5e9 !important;
+    }
+
+    /* Dividers */
+    hr { border-color: rgba(0,200,83,0.2) !important; }
+
+    /* File uploader */
+    [data-testid="stFileUploader"] {
+        background: #111811 !important;
+        border: 2px dashed rgba(0,200,83,0.4) !important;
+        border-radius: 12px !important;
+    }
+
+    /* Status / spinner */
+    [data-testid="stStatusWidget"] {
+        background: #1a2a1a !important;
+        border: 1px solid rgba(0,200,83,0.2) !important;
+        border-radius: 8px !important;
+    }
+
+    footer { visibility: hidden; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+# ── Sidebar ───────────────────────────────────────────────────────────────────
+from components.sidebar import render_sidebar
+page = render_sidebar()
 
-# ── Home page helpers (defined before router so they are in scope) ─────────────
+# ── Backend health check ──────────────────────────────────────────────────────
+if "backend_ok" not in st.session_state:
+    ok, err = health_check()
+    st.session_state["backend_ok"] = ok
+    st.session_state["backend_err"] = err
+
+if not st.session_state["backend_ok"]:
+    st.markdown(
+        """
+        <div style="background:#1a1500; border:1px solid rgba(255,171,0,0.4);
+                    border-left:4px solid #ffab00; border-radius:10px;
+                    padding:16px 20px; margin-bottom:16px;">
+            <div style="color:#ffab00; font-weight:700; margin-bottom:6px;">
+                ⚠️ Flask backend is not running
+            </div>
+            <div style="color:#e8f5e9; font-size:0.9rem;">
+                Start it with: <code>cd backend &amp;&amp; python app.py</code>
+                then refresh this page.
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    if page not in ("Home", "Learn"):
+        st.stop()
+
+
+# ── Home page ─────────────────────────────────────────────────────────────────
+def _metric_card(col, value: str, label: str, color: str = "#00c853"):
+    col.markdown(
+        f"""
+        <div style="background:#1a2a1a; border:1px solid rgba(0,200,83,0.25);
+                    border-top:3px solid {color}; border-radius:12px;
+                    padding:18px 16px; text-align:center;">
+            <div style="font-size:1.9rem; font-weight:800; color:{color};">
+                {value}
+            </div>
+            <div style="font-size:0.78rem; color:#81c784; margin-top:4px;
+                        letter-spacing:0.5px; text-transform:uppercase;">
+                {label}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 def _feature_card(col, icon: str, title: str, desc: str, color: str):
     col.markdown(
         f"""
-        <div style="background:{color}10; border:1px solid {color}30;
-                    border-top:4px solid {color}; border-radius:10px;
-                    padding:20px 16px; text-align:center; height:100%;">
-            <div style="font-size:2.2rem; margin-bottom:8px;">{icon}</div>
-            <div style="font-weight:700; color:{color};
-                        font-size:1rem; margin-bottom:6px;">{title}</div>
-            <div style="font-size:0.83rem; color:#555;
-                        line-height:1.5;">{desc}</div>
+        <div style="background:#111811; border:1px solid rgba(0,200,83,0.15);
+                    border-top:3px solid {color}; border-radius:12px;
+                    padding:22px 18px; text-align:center; height:100%;
+                    transition:all 0.3s ease;">
+            <div style="font-size:2.4rem; margin-bottom:10px;
+                        filter:drop-shadow(0 0 8px {color}80);">
+                {icon}
+            </div>
+            <div style="font-weight:700; color:{color}; font-size:1rem;
+                        margin-bottom:8px;">
+                {title}
+            </div>
+            <div style="font-size:0.85rem; color:#81c784; line-height:1.55;">
+                {desc}
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -57,79 +171,62 @@ def _feature_card(col, icon: str, title: str, desc: str, color: str):
 
 
 def _render_home():
+    # Hero
     st.markdown(
         """
-        <div style="text-align:center; padding:40px 0 20px 0;">
-            <div style="font-size:4rem;">🌿</div>
-            <h1 style="color:#2E7D32; font-size:2.8rem; margin:10px 0 4px 0;">
+        <div style="text-align:center; padding:50px 0 30px 0;">
+            <div style="font-size:4.5rem; filter:drop-shadow(0 0 20px #00c853);">🌿</div>
+            <h1 style="color:#00c853; font-size:3.2rem; font-weight:900;
+                       margin:12px 0 6px 0; letter-spacing:2px;">
                 EcoVision
             </h1>
-            <p style="color:#555; font-size:1.15rem; margin:0;">
-                AI-Powered Waste Classification &amp; Recycling Guide
+            <p style="color:#81c784; font-size:1.15rem; margin:0; max-width:600px;
+                      margin:0 auto;">
+                AI-Powered Waste Management &amp; Recycling System
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    st.markdown("---")
-
-    # Feature cards
+    # Metric cards row
+    st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4, gap="medium")
-    _feature_card(c1, "🔍", "Scan Waste",
-                  "Classify a single item and get instant bin guidance.", "#2E7D32")
-    _feature_card(c2, "🗑️", "Scan Dustbin",
-                  "Detect multiple items in a dustbin photo at once.", "#2196F3")
-    _feature_card(c3, "📊", "Dashboard",
-                  "Track your recycling habits with live analytics.", "#4CAF50")
-    _feature_card(c4, "📚", "Learn",
-                  "Discover what can be recycled and why it matters.", "#FF9800")
+    _metric_card(c1, "95.67%",  "Model Accuracy",    "#00c853")
+    _metric_card(c2, "7",       "Waste Classes",      "#00b0ff")
+    _metric_card(c3, "99,833",  "Training Images",    "#ffab00")
+    _metric_card(c4, "10,000",  "E-Waste Records",    "#4caf50")
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<div style='height:24px;'></div>", unsafe_allow_html=True)
 
-    # How it works
-    st.markdown(
-        "<h3 style='color:#2E7D32; text-align:center; margin-bottom:20px;'>"
-        "How It Works</h3>",
-        unsafe_allow_html=True,
+    # Feature cards row
+    f1, f2, f3 = st.columns(3, gap="medium")
+    _feature_card(
+        f1, "🔍", "Smart Waste Scanner",
+        "Classify any waste item instantly with 95.67% accuracy using our ViT model.",
+        "#00c853",
     )
-    s1, s2, s3, s4 = st.columns(4, gap="medium")
-    for col, step, icon, desc in [
-        (s1, "1", "📸", "Upload a photo of your waste item or dustbin"),
-        (s2, "2", "🤖", "ViT + YOLO AI models analyse the image"),
-        (s3, "3", "🏷️", "Each item is classified into 7 waste categories"),
-        (s4, "4", "♻️", "Get the correct bin and recycling tip instantly"),
-    ]:
-        col.markdown(
-            f"""
-            <div style="text-align:center; padding:16px 10px;">
-                <div style="background:#E8F5E9; border-radius:50%;
-                            width:52px; height:52px; line-height:52px;
-                            font-size:1.5rem; margin:0 auto 10px auto;">
-                    {icon}
-                </div>
-                <div style="font-weight:800; color:#2E7D32;
-                            font-size:1.1rem; margin-bottom:4px;">
-                    Step {step}
-                </div>
-                <div style="font-size:0.85rem; color:#555; line-height:1.5;">
-                    {desc}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    _feature_card(
+        f2, "🗑️", "Dustbin Scanner",
+        "Detect multiple waste items in one photo using YOLOv11 object detection.",
+        "#00b0ff",
+    )
+    _feature_card(
+        f3, "⚡", "E-Waste Analyzer",
+        "Smart AI recommendations for your old electronics — Recycle, Refurbish, Resell or Dispose.",
+        "#ffab00",
+    )
 
-    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("<div style='height:32px;'></div>", unsafe_allow_html=True)
     st.markdown(
         """
-        <div style="background:linear-gradient(135deg,#2E7D32,#4CAF50);
-                    border-radius:12px; padding:22px 28px; text-align:center;
-                    color:white;">
-            <div style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">
-                🌍 Let's keep our planet clean and green!
+        <div style="background:linear-gradient(135deg,rgba(0,200,83,0.12),rgba(0,150,36,0.12));
+                    border:1px solid rgba(0,200,83,0.25); border-radius:14px;
+                    padding:24px 32px; text-align:center;">
+            <div style="font-size:1.2rem; font-weight:700; color:#00c853; margin-bottom:8px;">
+                🌍 Let's build a cleaner, greener future!
             </div>
-            <div style="font-size:0.88rem; opacity:0.92;">
+            <div style="font-size:0.9rem; color:#81c784;">
                 Every scan helps you make smarter waste decisions.
                 Together we can reduce landfill and protect our environment.
             </div>
@@ -138,26 +235,6 @@ def _render_home():
         unsafe_allow_html=True,
     )
 
-
-# ── Sidebar ───────────────────────────────────────────────────────────────────
-from components.sidebar import render_sidebar
-page = render_sidebar()
-
-# ── Backend health check (cached in session_state) ────────────────────────────
-if "backend_ok" not in st.session_state:
-    ok, err = health_check()
-    st.session_state["backend_ok"] = ok
-    st.session_state["backend_err"] = err
-
-if not st.session_state["backend_ok"]:
-    st.warning(
-        "⚠️ **Flask backend is not running.**  \n"
-        "Start it with:  \n"
-        "```\ncd backend\npython app.py\n```  \n"
-        "Then refresh this page."
-    )
-    if page not in ("Home", "Learn"):
-        st.stop()
 
 # ── Page router ───────────────────────────────────────────────────────────────
 if page == "Home":
@@ -169,6 +246,10 @@ elif page == "Scan Waste":
 
 elif page == "Scan Dustbin":
     from pages.scan_dustbin import render
+    render()
+
+elif page == "E-Waste Analyzer":
+    from pages.ewaste import render
     render()
 
 elif page == "Dashboard":
