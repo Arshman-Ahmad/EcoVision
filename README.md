@@ -1,133 +1,218 @@
-# EcoVision
+# 🌿 EcoVision — AI-Powered Waste Management & Recycling System
 
-AI-powered waste classification system that identifies waste items from photos and tells you which bin they belong to.
+> Identify each item. Classify smartly. Build a cleaner tomorrow.
 
-Upload a single item photo to get an instant classification, or photograph a full dustbin to detect and classify every item inside it.
-
----
-
-## Requirements
-
-- Python 3.12
-- NVIDIA GPU (recommended — CPU inference works but is slow)
-- ~4 GB disk space for model weights and dataset
+![Python](https://img.shields.io/badge/Python-3.12-blue) ![Accuracy](https://img.shields.io/badge/Accuracy-95.67%25-brightgreen) ![Models](https://img.shields.io/badge/AI%20Models-3-orange) ![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
-## Installation
+## 📌 Overview
 
-```bash
-# 1. Clone or download the project
-cd EcoVision
+EcoVision is a full-stack AI web application for waste management and recycling. It combines multiple AI models into a unified platform with two core modules:
 
-# 2. Create and activate a virtual environment
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS / Linux
-
-# 3. Install dependencies
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
-pip install transformers ultralytics flask flask-cors streamlit plotly pandas pillow scikit-learn tqdm
-```
+- **Waste Classification Module** — classify individual waste items or entire dustbin contents from photos using a Vision Transformer + YOLOv11 hybrid pipeline
+- **E-Waste Analyzer Module** — get AI-powered disposal recommendations for old electronic devices using Random Forest models with Pakistani market context
 
 ---
 
-## How to Run
+## ✨ Features
 
-**Option A — double-click (Windows):**
-
-```
-run.bat
-```
-
-**Option B — terminal:**
-
-```bash
-python run.py
-```
-
-Both options start Flask and Streamlit together. Flask is ready first; Streamlit launches automatically once the backend confirms healthy.
-
----
-
-## How to Access
-
-Open your browser at:
-
-```
-http://localhost:8501
-```
-
-The REST API is available at `http://localhost:5000` if you want to call it directly.
-
----
-
-## Features
-
-| Page | Description |
+| Feature | Description |
 |---|---|
-| Scan Waste | Upload a single item — get class, bin, and recycling tip |
-| Scan Dustbin | Upload a bin photo — detect all items with bounding boxes |
-| Dashboard | Charts: waste distribution, daily scan trends, item frequency |
-| History | Browse all past scans with per-scan details |
-| Learn | Guide to waste segregation and recycling best practices |
+| 🔍 Scan Waste | Upload a single waste image → instant classification into 7 classes |
+| 🗑️ Scan Dustbin | Upload a dustbin photo → detect and classify multiple waste items with bounding boxes |
+| ⚡ E-Waste Analyzer | Enter device details → get Recycle/Refurbish/Resell/Safe Dispose recommendation with PKR resale value |
+| 📊 Dashboard | Analytics with waste distribution charts, daily scans, accuracy trends |
+| 📋 History | Paginated scan history with filter by mode |
+| 📚 Learn | Recycling awareness content including Pakistan e-waste statistics |
 
 ---
 
-## Model Accuracy
+## 🤖 AI Models
 
-| Metric | Value |
-|---|---|
-| Overall accuracy | **95.67%** |
-| Classes | cardboard, glass, metal, organic, paper, plastic, trash |
-| Evaluation set | Balanced test split (studio + raw images) |
+### 1. Vision Transformer (ViT)
+- **Model:** `google/vit-base-patch16-224` fine-tuned on custom waste dataset
+- **Architecture:** 12 Transformer encoder layers, 86M parameters, 224×224 input
+- **Dataset:** 99,833 images across 7 waste classes (hybrid of 5 Kaggle datasets)
+- **Training:** 30 epochs, AdamW optimizer, RTX 4070 Super (~3 hours)
+- **Accuracy:** 95.67% on 21,927 test images
+
+### 2. YOLOv11
+- **Model:** `yolo11n.pt` pretrained on COCO dataset
+- **Role:** Object detection only — finds and localizes waste items in dustbin photos
+- **Pipeline:** YOLOv11 detects → NMS removes duplicates → ViT classifies each crop
+- **Fallback:** 2×2 grid fallback when YOLO detects fewer than 2 items
+
+### 3. Random Forest (E-Waste)
+- **Classifier:** 200 trees, predicts disposal action — 99.70% accuracy
+- **Regressor:** 200 trees, predicts resale value in PKR — MAE ±PKR 2,595
+- **Dataset:** 10,000 synthetic records covering 7 Pakistani device types across 5 cities
 
 ---
 
-## Tech Stack
+## 🗂️ Waste Classes
 
-| Layer | Technology |
-|---|---|
-| Classification | Vision Transformer (ViT) — `google/vit-base-patch16-224`, fine-tuned |
-| Detection | YOLOv11n — object detection for multi-item dustbin scans |
-| Backend | Flask 3.x + Flask-CORS, SQLite (scan history and stats) |
-| Frontend | Streamlit 1.x, Plotly, Pandas |
-| Image processing | Pillow, torchvision transforms |
+| Class | Bin | Color |
+|---|---|---|
+| 🌱 Organic | Green Bin (Compost) | Green |
+| 🧴 Plastic | Blue Bin (Recycle) | Blue |
+| 📰 Paper | Blue Bin (Recycle) | Blue |
+| 📦 Cardboard | Blue Bin (Recycle) | Blue |
+| 🍾 Glass | Blue Bin (Recycle) | Blue |
+| 🥫 Metal | Blue Bin (Recycle) | Blue |
+| 🗑️ Trash | Red Bin (General Waste) | Red |
 
 ---
 
-## Project Structure
+## 🏗️ Project Structure
 
 ```
 EcoVision/
-├── run.py                  # Single-command launcher (Flask + Streamlit)
-├── run.bat                 # Windows double-click shortcut
-├── hybrid_pipeline.py      # ViT + YOLO inference pipeline
-├── train_vit.py            # ViT fine-tuning script
-├── evaluate.py             # Evaluation and metrics
+├── run.bat                    ← Double-click to start everything
+├── run.py                     ← Launches Flask + Streamlit together
+├── hybrid_pipeline.py         ← Core AI engine (ViT + YOLOv11 + NMS)
 ├── models/
-│   ├── ecovision_vit.pth   # Fine-tuned ViT weights
-│   └── yolo11n.pt          # YOLOv11 weights
+│   ├── ecovision_vit.pth      ← Trained ViT weights (343MB, not in repo)
+│   └── yolo11n.pt             ← YOLOv11 COCO weights (5.6MB, not in repo)
 ├── backend/
-│   ├── app.py              # Flask API (5 endpoints)
-│   ├── inference.py        # Inference wrappers
-│   └── database.py         # SQLite persistence
+│   ├── app.py                 ← Flask REST API (6 endpoints)
+│   ├── inference.py           ← Inference wrappers + bin mapping
+│   ├── database.py            ← SQLite database management
+│   └── uploads/               ← Uploaded images (UUID named)
 ├── frontend/
-│   ├── app.py              # Streamlit entry point
-│   ├── pages/              # scan_waste, scan_dustbin, dashboard, history, learn
-│   ├── components/         # sidebar
-│   └── utils/              # api.py HTTP client
-└── dataset_balanced/       # Train / val / test images
+│   ├── app.py                 ← Main Streamlit entry point
+│   ├── components/sidebar.py  ← Navigation sidebar
+│   ├── pages/
+│   │   ├── scan_waste.py      ← Single item classification page
+│   │   ├── scan_dustbin.py    ← Multi-object dustbin scan page
+│   │   ├── ewaste.py          ← E-Waste analyzer page
+│   │   ├── dashboard.py       ← Analytics dashboard
+│   │   ├── history.py         ← Scan history page
+│   │   └── learn.py           ← Recycling awareness page
+│   └── utils/api.py           ← Flask API calls
+└── ewaste/
+    ├── data_generator.py      ← Synthetic dataset generator
+    ├── train_ewaste.py        ← Random Forest training script
+    ├── ewaste_pipeline.py     ← E-Waste inference pipeline
+    └── ewaste_pakistan_dataset.csv ← 10,000 record dataset
 ```
 
 ---
 
-## API Reference
+## 🚀 Installation & Setup
+
+### Prerequisites
+- Python 3.12
+- NVIDIA GPU recommended (CUDA) for fast inference
+- 10GB free disk space
+
+### Step 1 — Clone the repository
+```bash
+git clone https://github.com/Arshman-Ahmad/EcoVision.git
+cd EcoVision
+```
+
+### Step 2 — Install dependencies
+```bash
+pip install torch torchvision transformers timm ultralytics flask flask-cors streamlit plotly pandas requests pillow numpy scikit-learn huggingface_hub opencv-python joblib
+```
+
+### Step 3 — Download model weights
+
+The model weights are not included in the repository due to file size limits.
+
+Download from HuggingFace Model Hub:
+```python
+from huggingface_hub import hf_hub_download
+import os
+os.makedirs("models", exist_ok=True)
+hf_hub_download(repo_id="arshmanahmad99/ecovision-model", filename="ecovision_vit.pth", local_dir="models")
+hf_hub_download(repo_id="arshmanahmad99/ecovision-model", filename="yolo11n.pt", local_dir="models")
+```
+
+### Step 4 — Train E-Waste model
+```bash
+python ewaste/train_ewaste.py
+```
+
+### Step 5 — Run EcoVision
+```bash
+# Windows — double click run.bat
+# Or from terminal:
+python run.py
+```
+
+Then open http://localhost:8501 in your browser.
+
+---
+
+## 🔌 API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/health` | Liveness check |
-| POST | `/api/scan/single` | Classify one item (field: `image`) |
-| POST | `/api/scan/dustbin` | Detect all items in a bin (field: `image`) |
-| GET | `/api/history` | Last 20 scans |
-| GET | `/api/stats` | Aggregate counts and accuracy |
+| GET | `/api/health` | Check if backend is running |
+| POST | `/api/scan/single` | Classify single waste image |
+| POST | `/api/scan/dustbin` | Detect and classify dustbin contents |
+| POST | `/api/ewaste/analyze` | Analyze e-waste device |
+| GET | `/api/history` | Get paginated scan history |
+| GET | `/api/stats` | Get aggregate statistics |
+
+---
+
+## 📊 Results
+
+### ViT Classification Results
+
+| Class | Precision | Recall | F1-Score |
+|---|---|---|---|
+| Organic | 0.98 | 1.00 | 0.99 |
+| Plastic | 0.98 | 0.99 | 0.99 |
+| Glass | 0.97 | 0.99 | 0.98 |
+| Paper | 0.95 | 0.98 | 0.97 |
+| Cardboard | 0.98 | 0.97 | 0.97 |
+| Metal | 0.94 | 0.94 | 0.94 |
+| Trash | 0.90 | 0.84 | 0.86 |
+| **Overall** | **0.96** | **0.96** | **0.96** |
+
+### E-Waste Model Results
+
+| Model | Metric | Value |
+|---|---|---|
+| RF Classifier | Accuracy | 99.70% |
+| RF Regressor | MAE | PKR 2,595 |
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Deep Learning | PyTorch, HuggingFace Transformers, Ultralytics |
+| Machine Learning | scikit-learn (Random Forest) |
+| Backend | Flask, Flask-CORS, SQLite |
+| Frontend | Streamlit, Plotly |
+| Data Processing | NumPy, Pandas, Pillow, OpenCV |
+| Version Control | Git, GitHub |
+
+---
+
+## ⚠️ Known Limitations
+
+- Glass items can be misclassified on complex backgrounds
+- YOLOv11 uses COCO pretrained weights (not waste-specific)
+- Cloud deployment not available on free tier due to model size
+- Best results with clear, well-lit photos where object fills the frame
+
+---
+
+## 👨‍💻 Author
+
+**Arshman Ahmad**  
+f2024-0548@bnu.edu.pk  
+AI Lab Project — BeaconHouse National University
+
+---
+
+## 🌍 Contributing to a Cleaner Future
+
+> "The greatest threat to our planet is the belief that someone else will save it."
